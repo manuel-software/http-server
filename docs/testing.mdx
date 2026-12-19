@@ -1,0 +1,41 @@
+---
+title: Testing
+description: "Unit tests with doctest and 31 recorded HTTP exchanges: CI starts the real server with each config, sends every request with curl and compares the answer with its recording."
+---
+
+`make test` runs both suites. CI (`.github/workflows/test.yml`) does the same with g++ and clang++.
+
+## Recorded exchanges
+
+`tests/http/cases.txt` lists one request per line: a name, a config, a port, the curl arguments and what the case shows.
+
+```text
+body-too-big | test/configs/4-body_size_limit.conf | 9998 | -X POST --data 'hello, too long' URL/post/ | a body over the limit: 413
+```
+
+`tests/http/run.py` starts `./webserv` with each config and sends the cases in file order. It compares each response with `tests/http/out/<name>.txt`. Before comparing, it drops the `Date` header and writes binary bodies as a size and hash. Absolute paths that CGI echoes become `<repo>`.
+
+- `tests/http/run.py`: check every case
+- `tests/http/run.py upload delete`: only some
+- `tests/http/run.py --update`: record again. It refuses when the server crashed.
+
+The server is built with AddressSanitizer, so any memory error in a case also fails the run.
+
+The cases cover:
+- index files, autoindex on and off, redirects, and a directory without its slash
+- several servers on different ports, and several names on one port
+- custom and built-in error pages
+- body size limits, allowed methods, and a method the server does not implement
+- an upload, getting it back, deleting it, and deleting it again
+- a PHP script through CGI, and the same script without `cgi`
+
+The [explorer](/demo/) shows these same recordings, so the demo is the test data.
+
+## Unit tests
+
+`test/unit/*.test.cpp` use [doctest](https://github.com/doctest/doctest), built with AddressSanitizer like the server. On Linux, `make test_unit` runs Socket, SocketError, Listener, Connection, ConfigParser, HTTPStatus, Handler and Server. Two suites run only on macOS:
+
+- `Event.test.cpp` tests kqueue's event fields.
+- `FileHandler.test.cpp` expects older handler behaviour.
+
+Making the suite build on Linux turned up one bug: `Request()` left `request_method` uninitialised. It now starts as `NO_METHOD`.

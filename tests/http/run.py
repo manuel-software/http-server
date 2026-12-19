@@ -40,6 +40,8 @@ def wait_port(port, seconds=8):
 def normalise(raw: bytes) -> str:
     if ROOT.encode() in raw:  # CGI echoes absolute paths, so the length varies too
         raw = re.sub(rb"(?im)^(content-length:).*$", rb"\1 (depends on the checkout path)\r", raw.replace(ROOT.encode(), b"<repo>"), count=1)
+    # autoindex shows modification times, which follow the checkout
+    raw = re.sub(rb"\d{2}-[A-Z][a-z]{2}-\d{4} \d{2}:\d{2}", b"DD-Mon-YYYY hh:mm", raw)
     head, _, body = raw.partition(b"\r\n\r\n")
     lines = [l for l in head.decode("latin-1").split("\r\n") if not l.lower().startswith("date:")]
     ctype = next((l.split(":", 1)[1].strip() for l in lines if l.lower().startswith("content-type:")), "")

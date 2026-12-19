@@ -11,8 +11,9 @@ unknown-method   | default.conf                                    | 8080  | -X 
 ports-10000      | test/configs/1-multiple_servers_different_ports.conf | 10000 | URL/                                                  | one server per port: the first
 ports-10001      | test/configs/1-multiple_servers_different_ports.conf | 10001 | URL/                                                  | the second, with another root and index
 host-default     | test/configs/2-same_port_different_names.conf   | 10000 | URL/                                                       | same port, no matching Host: the first server
-host-name        | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: name' URL/                                       | Host: name picks the second server
-host-hostname    | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: hostname' URL/                                   | Host: hostname picks the third
+host-name        | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: name:10000' URL/                                 | Host: name picks the second server
+host-hostname    | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: hostname:10000' URL/                             | Host: hostname picks the third
+host-shared      | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: other_name:10000' URL/                           | two servers share a name: the first one wins
 error-custom     | test/configs/3-default_error_pages.conf         | 8080  | URL/nope.html                                              | a custom error_page for 404
 error-default    | test/configs/3-default_error_pages.conf         | 9999  | URL/nope.html                                              | the built-in 404 page
 body-ok          | test/configs/4-body_size_limit.conf             | 9998  | -X POST -H 'Content-Type: text/plain' --data 'hello' URL/post/ | a body under client_max_body_size

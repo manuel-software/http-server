@@ -1,8 +1,9 @@
-$ curl -i -H 'Host: hostname' http://localhost:10000/
+$ curl -i -H 'Host: hostname:10000' http://localhost:10000/
 HTTP/1.1 200 OK
 Connection: keep-alive
 Content-Length: 253
 Content-Type: text/html
+Host: hostname
 
 <!DOCTYPE html>
 <html>

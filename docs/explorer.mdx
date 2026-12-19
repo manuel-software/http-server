@@ -1,0 +1,14 @@
+---
+title: Explorer
+description: "Every recorded exchange in the browser: the request, the server's real response, and the config with the server block and location that answered."
+---
+
+The [explorer](/demo/) lists every case from `tests/http/cases.txt`, grouped by config and marked with its status code. Pick one to see:
+
+- the request, as the curl command the test runs
+- the response the server gave, recorded by `tests/http/run.py`
+- the config, with the server block that answered and the location that matched the path
+
+Each case has its own link, such as [`#host-name`](/demo/#host-name) or [`#body-too-big`](/demo/#body-too-big).
+
+The page reads the recordings when it is built. If the server's behaviour changes, CI fails until someone records the cases again. The explorer then shows the new answers.

@@ -65,3 +65,4 @@ web/test-results/
 website/out/
 website/.next/
 tests/http/.server.log
+web/src/data.gen.json

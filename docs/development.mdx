@@ -1,0 +1,35 @@
+---
+title: Development
+description: "Make targets, project layout, CI, and how the docs site and the explorer are built and tested."
+---
+
+| Target | What it does |
+|--------|--------------|
+| `make` | `./webserv` with AddressSanitizer |
+| `make test` | unit tests and recorded exchanges |
+| `make test_unit`, `make test_http` | one of the two |
+| `make vm_build`, `make vm` | build and run the Docker image |
+| `make web` | the explorer in `web/dist/` |
+| `make docs` | the docs site in `site/`, with the explorer at `/demo/` |
+| `make docs-serve` | docs with live reload on http://localhost:3000 |
+| `make e2e` | Playwright tests against the built site |
+| `make help` | list the targets |
+
+## Layout
+
+```text
+src/, inc/            the server: Server (loop), Listener, Connection, Request, Response,
+                      ConfigParser, ServerConfig, LocationConfig, FileHandler, CGIHandler
+default.conf          the default config; test/configs/ one config per feature
+public/               the files it serves; public/uploads/ for uploads
+test/unit/            doctest suites
+tests/http/           cases.txt, run.py, recorded responses in out/
+web/                  the explorer: routing helper (src/route.ts), UI, Playwright tests
+notes/                the team's design notes and sketch
+docs/, website/       this site (Fumadocs)
+```
+
+## CI
+
+- `.github/workflows/test.yml`: g++ and clang++: build, unit tests, recorded exchanges (installs `php-cgi`).
+- `.github/workflows/pages.yml`: build the docs and the explorer, run Playwright on phones and desktops, deploy to GitHub Pages, then run Playwright against the live site.

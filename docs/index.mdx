@@ -1,0 +1,38 @@
+---
+title: An HTTP server in C++98
+description: "A non-blocking HTTP/1.1 server written in C++98 on one epoll (Linux) or kqueue (macOS) loop, with an nginx-style config, virtual hosts, autoindex, uploads, DELETE and PHP CGI."
+---
+
+<Hero
+  label="http server"
+  title={<>An HTTP server<br />in C++98.</>}
+  lead="One process, one event loop, every socket non-blocking. It reads an nginx-style config with several servers and ports, serves files and directory listings, follows redirects, enforces body limits and allowed methods, takes multipart uploads and DELETE, and runs PHP through CGI. Built by a team of three."
+  image="assets/explorer.png"
+  imageAlt="The explorer: a request, the recorded response from the server, and the config block that handled it"
+  demo="demo/"
+  github="https://github.com/mlrcbsousa/webserv"
+/>
+
+<Spec items={[["language", "C++98, no external libraries"], ["io", "epoll on Linux, kqueue on macOS, non-blocking"], ["http", "GET, POST, DELETE, multipart upload, CGI"], ["tests", "unit tests and 31 recorded exchanges in CI"]]} />
+
+## Start here
+
+<Cards>
+  <Card title="Usage" href="/usage/">
+    Build it, run it with a config, and try it with curl or a browser.
+  </Card>
+  <Card title="Configuration" href="/configuration/">
+    Servers, ports, names, locations and every directive.
+  </Card>
+  <Card title="Architecture" href="/architecture/">
+    The event loop, connections, and how a request finds its handler.
+  </Card>
+  <Card title="Testing" href="/testing/">
+    Unit tests and the recorded exchanges that CI replays.
+  </Card>
+  <Card title="Explorer" href="/explorer/">
+    Every recorded exchange with the config lines that decided it.
+  </Card>
+</Cards>
+
+Team project by [coderMeira](https://github.com/coderMeira), [mlrcbsousa](https://github.com/mlrcbsousa) and [gleal42](https://github.com/gleal42). Personal learning project.

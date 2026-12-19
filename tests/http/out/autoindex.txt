@@ -1,0 +1,12 @@
+$ curl -i http://localhost:8080/testing_autoindex/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 1451
+Content-Type: text/html
+Host: boss_group
+
+<html>
+<head><title>Index of /testing_autoindex/</title></head>
+<body>
+<h1>Index of /testing_autoindex/</h1><hr><pre><div><a href=".."></div>../</a><div><a href="403/">403/</a>                                              19-Dec-2026 01:44                        -</div><div><a href="contains_index.html_and_serverindex.html/">contains_index.html_and_serverindex.html/</a>         19-Dec-2026 01:44                        -</div><div><a href="redir_to/">redir_to/</a>                                         19-Dec-2026 01:44                        -</div><div><a href="contains_index.html_but_must_display_other_html/">contains_index.html_but_must_display_other_html/</a>  19-Dec-2026 01:44                        -</div><div><a href="redir_from/">redir_from/</a>                                       19-Dec-2026 01:44                        -</div><div><a href="contains_serverindex.html/">contains_serverindex.html/</a>                        19-Dec-2026 01:44                        -</div><div><a href="normal_dir/">normal_dir/</a>                                       19-Dec-2026 01:44                        -</div><div><a href="VeryyyyyyyyyyyyyyyLooooooooooooooongFileeeeeeeeeeeeeee">VeryyyyyyyyyyyyyyyLooooooooooooooongFileeeeeee..> </a>19-Dec-2026 01:44                       55</div><div><a href="example.html">example.html</a>                                      19-Dec-2026 01:44                      172</div></pre><hr></body>
+</html>

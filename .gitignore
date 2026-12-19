@@ -43,3 +43,25 @@ webserv
 
 # Other
 .DS_Store
+# Unit test binaries
+test/unit/ConfigParser
+test/unit/Connection
+test/unit/Event
+test/unit/FileHandler
+test/unit/HTTPStatus
+test/unit/Handler
+test/unit/Listener
+test/unit/Server
+test/unit/Socket
+test/unit/SocketError
+obj/
+dep/
+*.pdf
+site/
+.serve/
+node_modules/
+web/dist/
+web/test-results/
+website/out/
+website/.next/
+tests/http/.server.log

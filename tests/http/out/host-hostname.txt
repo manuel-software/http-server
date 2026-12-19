@@ -1,0 +1,19 @@
+$ curl -i -H 'Host: hostname' http://localhost:10000/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 253
+Content-Type: text/html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>Goncalo Manuel & Fred Server</h1>
+
+    <h3> Welcome to our server</h3>
+    <a href="post/index.html">Post</a><br>
+    <a href="mid/cgi/cgi_php.html">CGI</a>
+</body>
+</html>

@@ -29,9 +29,9 @@ Request::ReqMethodConversion	Request::init_map( void )
 }
 
 /* Constructors */
-Request::Request( void ) : error_code(0) { /* no-op */ }
+Request::Request( void ) : request_method(NO_METHOD), error_code(0) { /* no-op */ }
 
-Request::Request( ServerConfig const & config )
+Request::Request( ServerConfig const & config ) : request_method(NO_METHOD)
 {
 	// TODO (implement constructor)
 	// set member vars from config

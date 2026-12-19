@@ -1,0 +1,8 @@
+$ curl -i http://localhost:8080/smile.png
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 6005
+Content-Type: image/png
+Host: boss_group
+
+<6005 bytes, sha256 ee5c3691e82b43f6>

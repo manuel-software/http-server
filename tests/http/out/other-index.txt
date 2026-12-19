@@ -1,0 +1,8 @@
+$ curl -i http://localhost:8080/testing_autoindex/contains_index.html_but_must_display_other_html/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 26
+Content-Type: text/html
+Host: boss_group
+
+This is another html file

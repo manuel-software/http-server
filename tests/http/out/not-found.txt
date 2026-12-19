@@ -1,0 +1,8 @@
+$ curl -i http://localhost:8080/nope.html
+HTTP/1.1 404 Not Found
+Connection: keep-alive
+Content-Length: 19
+Content-Type: text/html
+Host: boss_group
+
+ANOTHER ERROR PAGE

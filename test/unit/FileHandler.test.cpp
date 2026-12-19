@@ -253,7 +253,7 @@ TEST_CASE("FileHandler `do_DELETE` method") {
 
 void	file_create(std::string filename) {
 	mkdir("public", 0777);
-	std::ofstream	outfile("public/" + filename);
+	std::ofstream	outfile(("public/" + filename).c_str());
 	outfile << "my text here!";
 	outfile.close();
 }

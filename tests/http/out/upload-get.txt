@@ -1,0 +1,7 @@
+$ curl -i http://localhost:10021/uploads/upload.txt
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 27
+Content-Type: text/plain
+
+hello from the upload test

@@ -1,0 +1,16 @@
+$ curl -i -X POST -H 'Content-Type: text/plain' --data 'hello' http://localhost:9998/post/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 107
+Content-Type: text/html
+Host: first
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+</head>
+<body>
+<h1>Success!! 😀</h1>
+</body>
+</html>

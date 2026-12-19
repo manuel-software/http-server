@@ -1,0 +1,16 @@
+$ curl -i http://localhost:10000/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 162
+Content-Type: text/html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>I am in the middle of the Server</h1>
+    <h3> That's right!</h3>
+</body>
+</html>

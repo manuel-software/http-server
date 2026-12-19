@@ -1,0 +1,8 @@
+$ curl -i http://localhost:8080/testing_autoindex/normal_dir
+HTTP/1.1 301 Moved Permanently
+Connection: keep-alive
+Content-Length: 0
+Content-Type: text/html
+Host: boss_group
+Location: http://127.0.0.1:8080/testing_autoindex/normal_dir/
+

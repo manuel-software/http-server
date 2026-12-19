@@ -1,0 +1,15 @@
+$ curl -i -F 'file=@tests/http/upload.txt' http://localhost:10021/post/
+HTTP/1.1 201 Created
+Connection: keep-alive
+Content-Length: 107
+Content-Type: text/html
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+</head>
+<body>
+<h1>Success!! 😀</h1>
+</body>
+</html>

@@ -1,0 +1,15 @@
+$ curl -i -X DELETE http://localhost:10022/uploads/upload.txt
+HTTP/1.1 404 Not Found
+Connection: keep-alive
+Content-Length: 160
+Content-Type: text/html
+
+<html>
+<head>
+   <title>404 Not Found</title>
+</head>
+<body>
+   <h1>404 Not Found</h1>
+   <p>The requested URL was not found on this server.</p>
+</body>
+</html>

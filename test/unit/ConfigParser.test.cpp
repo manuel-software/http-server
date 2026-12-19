@@ -6,7 +6,8 @@
 
 #include "ConfigParser.hpp"
 
-#define CONFIG_FILE "../../default.conf"
+// run from the repo root (make parser does): paths in the config are relative to it
+#define CONFIG_FILE "default.conf"
 
 TEST_CASE("ConfigParser constructor") {
 

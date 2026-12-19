@@ -1,0 +1,16 @@
+$ curl -i http://localhost:7003/
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 173
+Content-Type: text/html
+
+<html><head>
+<title>Example Page 2</title>
+</head><body>
+
+<h1>Example Page 2</h1>
+
+<p>This page is another example. <a href="ms_index.html">Return.</a></p>
+
+</body>
+</html>

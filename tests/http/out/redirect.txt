@@ -1,0 +1,8 @@
+$ curl -i http://localhost:8080/testing_autoindex/redir_from/
+HTTP/1.1 307 Temporary Redirect
+Connection: keep-alive
+Content-Length: 0
+Content-Type: text/html
+Host: boss_group
+Location: /testing_autoindex/redir_to
+

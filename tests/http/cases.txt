@@ -1,0 +1,31 @@
+# name | config | port | curl arguments (URL = http://127.0.0.1:<port>) | what it shows
+index            | default.conf                                    | 8080  | URL/                                                       | the server's index page
+not-found        | default.conf                                    | 8080  | URL/nope.html                                              | a missing file gets the configured 404 page
+image            | default.conf                                    | 8080  | URL/smile.png                                              | a binary file with its content type
+autoindex        | default.conf                                    | 8080  | URL/testing_autoindex/                                     | a directory without index is listed (autoindex on)
+autoindex-off    | default.conf                                    | 8080  | URL/testing_autoindex/403/                                 | autoindex off in a location: 403
+other-index      | default.conf                                    | 8080  | URL/testing_autoindex/contains_index.html_but_must_display_other_html/ | a location's own index file wins
+redirect         | default.conf                                    | 8080  | URL/testing_autoindex/redir_from/                          | a redirect location
+dir-no-slash     | default.conf                                    | 8080  | URL/testing_autoindex/normal_dir                           | a directory without the trailing slash
+unknown-method   | default.conf                                    | 8080  | -X PATCH URL/                                              | a method the server does not implement
+ports-10000      | test/configs/1-multiple_servers_different_ports.conf | 10000 | URL/                                                  | one server per port: the first
+ports-10001      | test/configs/1-multiple_servers_different_ports.conf | 10001 | URL/                                                  | the second, with another root and index
+host-default     | test/configs/2-same_port_different_names.conf   | 10000 | URL/                                                       | same port, no matching Host: the first server
+host-name        | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: name' URL/                                       | Host: name picks the second server
+host-hostname    | test/configs/2-same_port_different_names.conf   | 10000 | -H 'Host: hostname' URL/                                   | Host: hostname picks the third
+error-custom     | test/configs/3-default_error_pages.conf         | 8080  | URL/nope.html                                              | a custom error_page for 404
+error-default    | test/configs/3-default_error_pages.conf         | 9999  | URL/nope.html                                              | the built-in 404 page
+body-ok          | test/configs/4-body_size_limit.conf             | 9998  | -X POST -H 'Content-Type: text/plain' --data 'hello' URL/post/ | a body under client_max_body_size
+body-too-big     | test/configs/4-body_size_limit.conf             | 9998  | -X POST -H 'Content-Type: text/plain' --data 'hello, too long' URL/post/ | a body over the limit: 413
+index-list       | test/configs/6-indexes.conf                     | 7001  | URL/                                                       | the first existing file of an index list
+index-location   | test/configs/6-indexes.conf                     | 7002  | URL/                                                       | the location's index over the server's
+index-server     | test/configs/6-indexes.conf                     | 7003  | URL/                                                       | no location index: the server's
+index-none       | test/configs/6-indexes.conf                     | 7004  | URL/                                                       | no index anywhere
+post-not-allowed | test/configs/7-methods.conf                     | 10020 | -X POST --data 'x' URL/uploads/                            | limit_except GET refuses POST: 405
+upload           | test/configs/8-upload_get_back.conf             | 10021 | -F 'file=@tests/http/upload.txt' URL/post/                 | a multipart upload is saved in public/uploads
+upload-get       | test/configs/8-upload_get_back.conf             | 10021 | URL/uploads/upload.txt                                     | and served back
+delete           | test/configs/7-methods.conf                     | 10022 | -X DELETE URL/uploads/upload.txt                           | DELETE removes it
+delete-gone      | test/configs/7-methods.conf                     | 10022 | -X DELETE URL/uploads/upload.txt                           | a second DELETE finds nothing
+cgi-form         | test/configs/9-cgi.conf                         | 10024 | URL/cgi/                                                   | the CGI form page
+cgi-run          | test/configs/9-cgi.conf                         | 10024 | 'URL/cgi/scripts/php/best_cgi.php?first_name=Ada&last_name=Lovelace' | PHP runs through CGI with the query string
+cgi-off          | test/configs/9-cgi.conf                         | 10025 | 'URL/cgi/scripts/php/best_cgi.php?first_name=Ada'          | without a cgi line the script is not run

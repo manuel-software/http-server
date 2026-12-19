@@ -1,0 +1,16 @@
+$ curl -i http://localhost:8080/testing_autoindex/403/
+HTTP/1.1 403 Forbidden
+Connection: keep-alive
+Content-Length: 187
+Content-Type: text/html
+Host: boss_group
+
+<html>
+<head>
+   <title>403 Forbidden</title>
+</head>
+<body>
+   <h1>403 Forbidden</h1>
+   <p>You're trying to access a resource to which you have no authorization for.</p>
+</body>
+</html>

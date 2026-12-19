@@ -1,3 +1,4 @@
+#include <unistd.h>
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
@@ -34,7 +35,12 @@ CGIExtInterpreter CGIHandler::create_extension_pairs( void )
 	temp[".php"] = full_path("bin/php-cgi-mac");
 	#endif
 	#if defined(LINUX)
-	temp[".php"] = full_path("bin/php-cgi-linux");
+	// bin/php-cgi-linux needs OpenSSL 1.1, which current distributions no
+	// longer ship: prefer the system's php-cgi when it is installed.
+	if (access("/usr/bin/php-cgi", X_OK) == 0)
+		temp[".php"] = "/usr/bin/php-cgi";
+	else
+		temp[".php"] = full_path("bin/php-cgi-linux");
 	#endif
 
 	return (temp);
@@ -284,7 +290,7 @@ void	CGIHandler::set_response( std::string body, Response &res )
 	if (start_digit == std::string::npos)
 		throw HTTPStatus<400>();
 	size_t last_digit = status.find_last_of("0123456789");
-	status = status.substr(start_digit, last_digit);
+	status = status.substr(start_digit, last_digit - start_digit + 1); // (pos, length)
 	if (status.find_first_not_of("0123456789") != std::string::npos)
 		throw HTTPStatus<400>();
 	this->set_status_code(str_to_nbr<int>(status));

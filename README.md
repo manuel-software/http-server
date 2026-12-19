@@ -1,45 +1,23 @@
-# webserv
+# http server
 
-HTTP server created by [@coderMeira](https://www.github.com/coderMeira), [@mlrcbsousa](https://www.github.com/mlrcbsousa) and [@gleal42](https://www.github.com/gleal42)
+A non-blocking HTTP/1.1 server in C++98 on one epoll (Linux) or kqueue (macOS) loop, with an nginx-style config: several servers and ports, virtual hosts, autoindex, redirects, error pages, body limits, allowed methods, multipart upload, DELETE and PHP CGI.
 
-- [How to contribute](https://github.com/gleal42/webserv/blob/master/CONTRIBUTE.md)
-- [Resources](https://github.com/gleal42/webserv/blob/master/RESOURCES.md)
+Team project by [@coderMeira](https://www.github.com/coderMeira), [@mlrcbsousa](https://www.github.com/mlrcbsousa) and [@gleal42](https://www.github.com/gleal42). Personal learning project.
 
+- **Docs:** https://mlrcbsousa.github.io/webserv/
+- **Explorer:** https://mlrcbsousa.github.io/webserv/demo/ (31 requests recorded from the real server, with the config lines that decided each answer)
+- [How to contribute](CONTRIBUTE.md) · [Resources](RESOURCES.md)
 
-## Usage
-
-To compile the server locally:
-
-```bash
-make
-```
-
-To run the server locally:
+## Quick start
 
 ```bash
-./webserv <config-file-path> # optional
+make                                    # ./webserv (AddressSanitizer)
+./webserv                               # default.conf on http://localhost:8080
+./webserv test/configs/9-cgi.conf       # one config per feature in test/configs/
+make test                               # unit tests and the recorded exchanges
+make help                               # every target
 ```
 
-To run unit tests:
+CGI on Linux uses the system `php-cgi` (`apt install php-cgi`) when it is installed.
 
-```bash
-make test_unit
-```
-
-To compile the server in a container:
-
-```bash
-make vm_build
-```
-
-To run the server in a container, (requires `vm_build`):
-
-```bash
-make vm
-```
-
-To run end-to-end tests:
-
-```bash
-make test_e2e
-```
+See [Usage](https://mlrcbsousa.github.io/webserv/usage/), [Configuration](https://mlrcbsousa.github.io/webserv/configuration/) and [Testing](https://mlrcbsousa.github.io/webserv/testing/).

@@ -1,0 +1,15 @@
+$ curl -i http://localhost:8080/nope.html
+HTTP/1.1 404 Not Found
+Connection: keep-alive
+Content-Length: 132
+Content-Type: text/html
+
+<html>
+<head>
+   <title>Custom Error</title>
+</head>
+<body>
+   <h1>Custom Error</h1>
+   <p>I hope you're happy!</p>
+</body>
+</html>

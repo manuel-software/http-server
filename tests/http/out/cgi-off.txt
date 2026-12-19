@@ -1,0 +1,7 @@
+$ curl -i 'http://localhost:10025/cgi/scripts/php/best_cgi.php?first_name=Ada'
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 562
+Content-Type: application/x-httpd-php
+
+<562 bytes, sha256 abf55aa0550f48a5>

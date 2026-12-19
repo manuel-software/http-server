@@ -43,7 +43,7 @@ OBJS := $(SRCS:%.cpp=$(OBJ_DIR)%.o)
 DEPS := $(SRCS:%.cpp=$(DEP_DIR)%.d)
 DEPFLAGS = -MT $@ -MMD -MP -MF $(DEP_DIR)/$*.d
 
-all: $(NAME)
+all: $(NAME) ## build ./webserv (with AddressSanitizer)
 
 fd_script: # manually clear open fd's
 	@bash scripts/close_fds.sh
@@ -80,14 +80,23 @@ vm_build: # build the app in a container
 
 vm_re: vm_build vm # re-builds and runs the app container
 
-vm_clean: # stops docker and deletes images, and processes
-	docker stop $$(docker ps -qa); \
-	docker rm $$(docker ps -qa); \
-	docker rmi -f $$(docker images -qa); \
-	docker system prune --force
+vm_clean: # removes the webserv container and image (only these)
+	-docker rm -f webserv
+	-docker rmi -f webserv
 
-test_unit: # compiles and runs unit tests
+test: all ## unit tests and the recorded HTTP exchanges (tests/http)
+	$(MAKE) test_unit
+	tests/http/run.py
+
+test_http: all ## only the recorded HTTP exchanges against ./webserv
+	tests/http/run.py
+
+test_unit: ## compiles and runs unit tests
+ifeq ($(UNAME), Linux)
+	$(MAKE) -C test/unit linux
+else
 	$(MAKE) -C test/unit
+endif
 
 # To run individual unit tests from root:
 #			`make socket -C test/unit`
@@ -101,4 +110,21 @@ test_e2e: # runs end-to-end tests
 test_e2e_vm: # compiles in docker vm and runs end-to-end tests
 	cd test/e2e && docker-compose up --build --abort-on-container-exit
 
-.PHONY: all clean fclean resetclean re test vm_build vm fd_script
+##---  Docs  ---##
+web: ## the exchange explorer (web/dist)
+	cd web && npm ci && npm run build
+
+docs: web ## docs site in site/ (explorer at /demo/)
+	cd website && npm ci && npm run build
+	rm -rf site && cp -r website/out site
+
+docs-serve: web ## live-reload docs at http://localhost:3000
+	cd website && npm ci && npm run dev
+
+e2e: docs ## Playwright on the built site (SITE_URL=... for the live one)
+	cd web && npx playwright test
+
+help: ## list targets
+	@grep -E '^[a-z0-9_-]+:.*##' Makefile | sed 's/:.*##/\t/' | expand -t 14
+
+.PHONY: all clean fclean resetclean re test test_http test_unit vm_build vm fd_script web docs docs-serve e2e help

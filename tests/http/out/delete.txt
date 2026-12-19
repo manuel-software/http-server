@@ -1,0 +1,15 @@
+$ curl -i -X DELETE http://localhost:10022/uploads/upload.txt
+HTTP/1.1 200 OK
+Connection: keep-alive
+Content-Length: 107
+Content-Type: text/html
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+</head>
+<body>
+<h1>Success!! 😀</h1>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "http-server",
+    "title": ["An HTTP server", "in C++98."],
+    "meta": "epoll · kqueue · virtual hosts · uploads · CGI",
+    "image": "../docs/assets/explorer.png",
+    "position": "30% 30%"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "http-server/demo",
+    "title": ["What did the", "server answer?"],
+    "meta": "31 recorded exchanges · the config behind each",
+    "image": "../docs/assets/explorer.png",
+    "position": "30% 30%"
+  }
+]

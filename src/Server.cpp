@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "Server.hpp"
+#include <algorithm>
 #include "FileHandler.hpp"
 #include "CGIHandler.hpp"
 #include <iostream>
@@ -387,7 +388,7 @@ void	Server::do_autoindex(URI & uri, Response & res)
     std::string     html_content = "<html>\n<head><title>Index of " + private_path
 								 + "</title></head>\n<body>\n<h1>Index of "
 								 + private_path + "</h1><hr><pre>"
-								 + "<div><a href=\"..\"></div>../</a>";
+								 + "<div><a href=\"..\">../</a></div>";
 	std::string		dirs_buffer("");
 	std::string		files_buffer("");
 
@@ -396,12 +397,17 @@ void	Server::do_autoindex(URI & uri, Response & res)
         throw HTTPStatus<404>();
 	}
 
+    // list in name order, like nginx: readdir's order depends on the filesystem
+    std::vector<std::string>	names;
     while ((de = readdir(dir)) != NULL)
-    {
-        if (*de->d_name == 0 || *de->d_name == '.')
-            continue ;
+        if (*de->d_name != 0 && *de->d_name != '.')
+            names.push_back(de->d_name);
+    closedir(dir);
+    std::sort(names.begin(), names.end());
 
-        std::string file_name(de->d_name);
+    for (std::vector<std::string>::const_iterator name = names.begin(); name != names.end(); ++name)
+    {
+        std::string file_name(*name);
 		std::string file_path = path + '/' + file_name;
         if (lstat(file_path.c_str(), &st) == 0)
         {
@@ -416,7 +422,7 @@ void	Server::do_autoindex(URI & uri, Response & res)
 				if (file_name.length() >= WHITESPACE_CAP)
 				{
 					file_name = file_name.substr(0, WHITESPACE_CAP - 4).append("..> ");
-					dirs_buffer += "<div><a href=\"" + std::string(de->d_name) + "\">";
+					dirs_buffer += "<div><a href=\"" + *name + "\">";
 				}
 				else
 					dirs_buffer += "<div><a href=\"" + std::string(file_name) + "\">";
@@ -435,7 +441,7 @@ void	Server::do_autoindex(URI & uri, Response & res)
 				if (file_name.length() >= WHITESPACE_CAP)
 				{
 					file_name = file_name.substr(0, WHITESPACE_CAP - 4).append("..> ");
-					files_buffer += "<div><a href=\"" + std::string(de->d_name) + "\">";
+					files_buffer += "<div><a href=\"" + *name + "\">";
 				}
 				else
 					files_buffer += "<div><a href=\"" + std::string(file_name) + "\">";
@@ -447,7 +453,6 @@ void	Server::do_autoindex(URI & uri, Response & res)
             }
         }
     }
-    closedir(dir);
 	html_content += dirs_buffer + files_buffer + "</pre><hr></body>\n</html>";
 
 	res.set_header("Content-Type", "text/html");

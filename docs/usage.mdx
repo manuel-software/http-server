@@ -1,0 +1,40 @@
+---
+title: Usage
+description: "Build the server with make, run it with a config file, and send it requests with curl or a browser. Docker and the test targets too."
+---
+
+```bash
+make                         # ./webserv, built with AddressSanitizer
+./webserv                    # default.conf, port 8080
+./webserv test/configs/9-cgi.conf
+make test                    # unit tests and the recorded HTTP exchanges
+make help                    # every target
+```
+
+Then open http://localhost:8080 or use curl:
+
+```bash
+curl -i http://localhost:8080/
+curl -i http://localhost:8080/testing_autoindex/                    # directory listing
+curl -i -H 'Host: name:10000' http://localhost:10000/               # virtual host (config 2)
+curl -i -F 'file=@notes.txt' http://localhost:10021/post/           # upload (config 8)
+curl -i -X DELETE http://localhost:10022/uploads/notes.txt          # delete (config 7)
+```
+
+Files are served from `public/`. Uploads land in `public/uploads/`.
+
+## CGI
+
+`.php` files run through `php-cgi` in locations with a `cgi .php ...` line. On Linux the server uses the system `/usr/bin/php-cgi` when it is installed (`apt install php-cgi`), otherwise `bin/php-cgi-linux`. On macOS it uses `bin/php-cgi-mac`.
+
+## In Docker
+
+```bash
+make vm_build                # image "webserv" (Debian, php-cgi)
+make vm                      # run it on port 8080
+make vm_clean                # remove that container and image only
+```
+
+## Stop
+
+`Ctrl-C` closes every listener and connection and exits.

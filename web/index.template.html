@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP server explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230a0a0b%22/%3E%3Cpath d=%22M3 5l3 3-3 3%22 stroke=%22%237b93ff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3Cpath d=%22M8 11h5%22 stroke=%22%23f2f2f0%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Thirty real exchanges with a C++98 HTTP server: virtual hosts, autoindex, redirects, error pages, body limits, uploads, DELETE and CGI, each with the config lines that decided the answer.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="http server · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="HTTP server explorer">
+<meta property="og:description" content="Pick a request, see what the server really answered and which config block decided it.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The explorer: a list of requests, a recorded response, and the config with the server block that answered">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HTTP server explorer">
+<meta name="twitter:description" content="Real responses from a C++98 HTTP server, with the config lines behind them.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="An explorer of recorded HTTP exchanges with a C++98 web server built on epoll and kqueue: index files, autoindex, redirects, virtual hosts on one port, custom and default error pages, client_max_body_size, limit_except, multipart upload, DELETE and PHP CGI. Each response was recorded from the real server by the test suite; the config is shown with the server block and location that handled the request.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6; --accent: #1d3fd8; --err: #b3261e; --ok: #1b7a3a;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226; --accent: #7b93ff; --err: #ff8a80; --ok: #6fd38f; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); font-variant-ligatures: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
+  nav.top { display: flex; gap: 6px; margin-left: auto; }
+  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  button:hover, .btn:hover { border-color: var(--fg); } button:disabled { opacity: .5; cursor: default; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(24px, 6vw, 36px)/1.1 var(--mono); letter-spacing: -0.02em; margin: 4px 0 0; }
+  .lead { color: var(--muted-fg); margin: 0; max-width: 62ch; }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: var(--muted); display: grid; gap: 10px; min-width: 0; align-content: start; }
+  h2 { font: 600 16px var(--mono); margin: 0; }
+  #cases { display: grid; gap: 4px; }
+  #cases h3 { font: 12px var(--mono); color: var(--faint); margin: 10px 0 2px; font-weight: 400; }
+  #cases h3:first-child { margin-top: 0; }
+  #cases button { justify-content: flex-start; gap: 10px; text-align: left; font: 13px var(--sans); min-height: 40px; background: var(--bg); }
+  #cases button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+  .code { font: 600 12px var(--mono); min-width: 2.6em; }
+  .c2 { color: var(--ok); } .c3 { color: var(--accent); } .c4, .c5 { color: var(--err); } .c0 { color: var(--faint); }
+  .badge { font: 600 13px var(--mono); border: 1px solid currentColor; border-radius: 999px; padding: 2px 10px; justify-self: start; }
+  #about { margin: 0; font-size: 15px; }
+  pre { margin: 0; font: 12px/1.5 var(--mono); background: #0a0a0b; color: #d8d8d2; border-radius: 6px; padding: 10px 12px; overflow: auto; tab-size: 4; }
+  #req { color: #9fb3ff; white-space: pre-wrap; word-break: break-all; }
+  #res { max-height: 420px; white-space: pre-wrap; word-break: break-word; }
+  #conf { padding: 8px 0; max-height: 420px; }
+  #conf span { display: block; white-space: pre; padding-right: 12px; color: #77777f; }
+  #conf span::before { content: attr(data-n); display: inline-block; width: 3em; padding-right: 10px; text-align: right; color: #55555c; user-select: none; }
+  #conf span.blk { color: #d8d8d2; background: rgba(123, 147, 255, .10); }
+  #conf span.loc { background: rgba(123, 147, 255, .26); box-shadow: inset 3px 0 #7b93ff; }
+  #where { font: 12px var(--mono); color: var(--muted-fg); margin: 0; }
+  .lbl { font: 11px var(--mono); color: var(--faint); margin: 0 0 -6px; }
+  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
+  footer a { color: inherit; }
+  @media (min-width: 960px) { .grid3 { display: grid; grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } }
+  @media (max-width: 959px) { .grid3 { display: grid; gap: 16px; } #cases { max-height: 46vh; overflow: auto; } }
+  pre, code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark"><b>~/&gt;</b> http-server <span class="path">~/explorer</span></span>
+  <nav class="top"><button data-share>Share</button><a class="btn" href="../">Docs</a></nav>
+</header>
+<main>
+  <div><h1>HTTP server explorer</h1>
+  <p class="lead">Thirty requests sent to the real server by its test suite, with the answers it gave. Pick one to see the response and the config block that decided it.</p></div>
+  <div class="grid3">
+  <section class="card" aria-label="Requests"><h2>Requests</h2><div id="cases"></div></section>
+  <section class="card" id="exchange" aria-label="Exchange">
+    <h2>The exchange</h2>
+    <p id="about"></p>
+    <span id="badge" class="badge"></span>
+    <p class="lbl">request</p><pre id="req"></pre>
+    <p class="lbl">response (Date header left out)</p><pre id="res" tabindex="0"></pre>
+  </section>
+  <section class="card" aria-label="Config">
+    <h2>The config</h2>
+    <p id="where"></p>
+    <pre id="conf" tabindex="0"></pre>
+  </section>
+  </div>
+</main>
+<footer><span>Recorded from ./webserv by tests/http/run.py; CI fails if the server answers differently</span><span>Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/webserv">source</a></span></footer>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

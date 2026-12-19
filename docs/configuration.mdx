@@ -1,0 +1,54 @@
+---
+title: Configuration
+description: "The nginx-style config: server blocks with listen and server_name, locations, and the directives root, index, autoindex, error_page, client_max_body_size, redirect, limit_except and cgi."
+---
+
+```nginx
+server {
+    listen 10000;                    # port (default 8080); "listen localhost" or an IP also work
+    server_name name other_name;     # names matched against the Host header
+    root /mid/;                      # under public/
+    index mid.html;                  # first file that exists wins, for a directory
+    autoindex on;                    # list a directory that has no index file
+    error_page 404 403 /error_page.html;
+    client_max_body_size 12;         # bytes
+
+    location /post/ {
+        limit_except GET POST;       # other methods get 405
+        client_max_body_size 10;
+    }
+    location /old/ {
+        redirect 307 /new/;          # optional status, then the target
+    }
+    location /cgi/ {
+        cgi .php bin/php-cgi-linux;  # run .php files through CGI here
+    }
+}
+```
+
+## Choosing the server
+
+Several servers can listen on the same port. For each request the server takes the blocks on the connection's port and picks the first one whose `server_name` matches the `Host` header. When no name matches, the first block on the port answers.
+
+Browsers send the port in `Host` (`name:10000`). A `Host` without a port means port 80, so it does not match a server on another port. The explorer shows [both](/demo/#host-name).
+
+## Choosing the location
+
+Inside the server, the longest `location` prefix of the path wins. A location can set `root`, `index`, `autoindex`, `error_page`, `client_max_body_size`, `redirect`, `cgi` and `limit_except`. Whatever it leaves out comes from the server block.
+
+## Directives
+
+| Directive | Where | Meaning |
+|-----------|-------|---------|
+| `listen` | server | port, or address and port |
+| `server_name` | server | names for virtual hosting |
+| `root` | both | folder under `public/` that paths map to |
+| `index` | both | files to try for a directory, in order |
+| `autoindex` | both | `on` lists a directory without an index file, `off` answers 403 |
+| `error_page` | both | page for one or more status codes |
+| `client_max_body_size` | both | larger bodies get 413 |
+| `redirect` | both | `[status] target` |
+| `limit_except` | location | allowed methods; others get 405 |
+| `cgi` | location | an extension to run through CGI |
+
+`default.conf` and `test/configs/*.conf` show each feature, and the [explorer](/demo/) shows what the server answers for them.

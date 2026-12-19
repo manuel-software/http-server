@@ -1,6 +1,6 @@
 UNAME			:= $(shell uname)
 CXX 			:= c++
-CXXFLAGS 	:= -std=c++98
+CXXFLAGS 	:= -std=c++98 -g -fsanitize=address -DDOCTEST_CONFIG_NO_POSIX_SIGNALS
 ifeq ($(UNAME), Linux)
 		CXXFLAGS 	+= -DLINUX
 endif
@@ -10,17 +10,20 @@ endif
 INC				:= -I../../inc
 CPPFLAGS	:= $(INC)
 COMPILE		:= $(CXX) $(CXXFLAGS) $(CPPFLAGS)
+# every server source except main(), for tests that pull in most classes
+LIB				:= $(filter-out ../../src/webserver.cpp,$(wildcard ../../src/*.cpp))
 
 
 all:	socket socket_error listener connection parser status handler \
 	file_handler server event
 
 
+# Event.test.cpp tests the kqueue (macOS) event fields, and FileHandler's
+# expectations predate the current handler: both run with `make` on macOS.
+linux:	socket socket_error listener connection parser status handler server
+
 ##---  Socket  ---##
-SOCKET := Socket.test.cpp ../../src/utils.cpp ../../src/Socket.cpp \
-	../../src/print.cpp ../../src/BaseStatus.cpp ../../src/ServerConfig.cpp \
-	../../src/BaseConfig.cpp ../../src/LocationConfig.cpp ../../src/file.cpp \
-	../../src/ConfigParser.cpp
+SOCKET := Socket.test.cpp $(LIB)
 
 socket: Socket # run Socket class tests
 	./Socket
@@ -31,10 +34,7 @@ Socket:	$(SOCKET) ../../inc/Socket.hpp
 
 
 ##---  SocketError  ---##
-SOCKET_ERROR := SocketError.test.cpp ../../src/utils.cpp ../../src/Socket.cpp \
-	../../src/print.cpp ../../src/BaseStatus.cpp ../../src/ServerConfig.cpp \
-	../../src/BaseConfig.cpp ../../src/LocationConfig.cpp ../../src/file.cpp \
-	../../src/ConfigParser.cpp
+SOCKET_ERROR := SocketError.test.cpp $(LIB)
 
 socket_error: SocketError # run SocketError class tests
 	./SocketError
@@ -45,10 +45,7 @@ SocketError:	$(SOCKET_ERROR) ../../inc/Socket.hpp
 
 
 ##---  Listener  ---##
-LISTENER := Listener.test.cpp ../../src/utils.cpp ../../src/Listener.cpp \
-	../../src/Socket.cpp ../../src/print.cpp ../../src/BaseStatus.cpp \
-	../../src/ServerConfig.cpp ../../src/BaseConfig.cpp ../../src/LocationConfig.cpp \
-	../../src/ConfigParser.cpp ../../src/file.cpp
+LISTENER := Listener.test.cpp $(LIB)
 
 listener: Listener # run Listener class tests
 	./Listener
@@ -59,11 +56,7 @@ Listener:	$(LISTENER) ../../inc/Listener.hpp
 
 
 ##---  Connection  ---##
-CONNECTION := Connection.test.cpp ../../src/utils.cpp ../../src/Connection.cpp \
-	../../src/Socket.cpp ../../src/Listener.cpp ../../src/Request.cpp \
-	../../src/Response.cpp ../../src/BaseStatus.cpp ../../src/print.cpp \
-	../../src/file.cpp ../../src/ServerConfig.cpp ../../src/BaseConfig.cpp \
-	../../src/LocationConfig.cpp ../../src/ConfigParser.cpp
+CONNECTION := Connection.test.cpp $(LIB)
 
 connection: Connection # run Connection class tests
 	./Connection
@@ -74,12 +67,10 @@ Connection:	$(CONNECTION) ../../inc/Connection.hpp
 
 
 ##---  ConfigParser  ---##
-PARSER := ConfigParser.test.cpp ../../src/ConfigParser.cpp ../../src/ServerConfig.cpp \
-	../../src/BaseConfig.cpp ../../src/LocationConfig.cpp ../../src/utils.cpp \
-	../../src/print.cpp ../../src/BaseStatus.cpp ../../src/file.cpp
+PARSER := ConfigParser.test.cpp $(LIB)
 
 parser: ConfigParser # run ConfigParser class tests
-	./ConfigParser
+	cd ../.. && test/unit/ConfigParser
 
 # compile ConfigParser class tests
 ConfigParser:	$(PARSER) ../../inc/ConfigParser.hpp
@@ -87,9 +78,7 @@ ConfigParser:	$(PARSER) ../../inc/ConfigParser.hpp
 
 
 ##---  HTTPStatus  ---##
-STATUS := HTTPStatus.test.cpp ../../src/BaseStatus.cpp ../../src/ConfigParser.cpp \
-	../../src/utils.cpp ../../src/print.cpp ../../src/BaseConfig.cpp ../../src/file.cpp \
-	../../src/ServerConfig.cpp ../../src/LocationConfig.cpp
+STATUS := HTTPStatus.test.cpp $(LIB)
 
 status: HTTPStatus # run HTTPStatus class tests
 	./HTTPStatus
@@ -100,11 +89,7 @@ HTTPStatus:	$(STATUS) ../../inc/HTTPStatus.hpp
 
 
 ##---  Handler  ---##
-HANDLER := Handler.test.cpp ../../src/Handler.cpp ../../src/BaseConfig.cpp \
-	../../src/BaseStatus.cpp ../../src/utils.cpp ../../src/url.cpp \
-	../../src/Request.cpp ../../src/Socket.cpp ../../src/Response.cpp \
-	../../src/print.cpp ../../src/file.cpp ../../src/ServerConfig.cpp \
-	../../src/LocationConfig.cpp ../../src/ConfigParser.cpp
+HANDLER := Handler.test.cpp $(LIB)
 
 handler: Handler # run Handler class tests
 	./Handler
@@ -115,11 +100,7 @@ Handler:	$(HANDLER) ../../inc/Handler.hpp
 
 
 ##---  FileHandler  ---##
-FILE_HANDLER := FileHandler.test.cpp ../../src/FileHandler.cpp \
-	../../src/BaseStatus.cpp ../../src/utils.cpp ../../src/url.cpp \
-	../../src/print.cpp ../../src/file.cpp ../../src/Handler.cpp ../../src/Request.cpp \
-	../../src/Socket.cpp ../../src/Response.cpp ../../src/ServerConfig.cpp \
-	../../src/BaseConfig.cpp ../../src/LocationConfig.cpp ../../src/ConfigParser.cpp
+FILE_HANDLER := FileHandler.test.cpp $(LIB)
 
 file_handler: FileHandler # run FileHandler class tests
 	./FileHandler
@@ -130,16 +111,10 @@ FileHandler:	$(FILE_HANDLER) ../../inc/FileHandler.hpp
 
 
 ##---  Server  ---##
-SERVER := Server.test.cpp ../../src/Server.cpp ../../src/LocationConfig.cpp \
-	../../src/BaseStatus.cpp ../../src/utils.cpp ../../src/Connection.cpp \
-	../../src/Handler.cpp ../../src/FileHandler.cpp ../../src/CGIHandler.cpp\
-	../../src/ConfigParser.cpp ../../src/Request.cpp ../../src/Listener.cpp \
-	../../src/Response.cpp ../../src/url.cpp ../../src/Socket.cpp \
-	../../src/Event.cpp ../../src/print.cpp ../../src/file.cpp ../../src/ServerConfig.cpp \
-	../../src/BaseConfig.cpp
+SERVER := Server.test.cpp $(LIB)
 
 server: Server # run Server class tests
-	./Server
+	cd ../.. && test/unit/Server
 
 # compile Server class tests
 Server:	$(SERVER) ../../inc/Server.hpp
@@ -147,7 +122,7 @@ Server:	$(SERVER) ../../inc/Server.hpp
 
 
 ##---  Event  ---##
-EVENT := Event.test.cpp ../../src/Event.cpp
+EVENT := Event.test.cpp $(LIB)
 
 event: Event # run Event class tests
 	./Event

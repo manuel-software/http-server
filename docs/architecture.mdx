@@ -1,0 +1,43 @@
+---
+title: Architecture
+description: "One process with an epoll or kqueue loop: listeners, connections, parsing requests in pieces, picking a server and location, file and CGI handlers, and writing responses without blocking."
+---
+
+```text
+            ┌─────────────── one event loop (epoll / kqueue) ───────────────┐
+ client ──▶ │ Listener ──accept──▶ Connection ──read──▶ Request (parsed in   │
+            │  per port               per socket        pieces, any size)    │
+            │                                               │                │
+            │        ServerConfig + LocationConfig ◀────────┘ by port, Host, │
+            │                    │                             path          │
+            │        FileHandler / CGIHandler ──▶ Response ──write──▶ client │
+            └────────────────────────────────────────────────────────────────┘
+```
+
+## One loop, no blocking
+
+`Server::start` asks the kernel which sockets are ready: `epoll_wait` on Linux, `kevent` on macOS. The `Event` class hides the difference. Nothing reads or writes a socket the kernel has not marked ready, so one slow client cannot stall the others. There is one process and no threads.
+
+- A **listener** is a bound, listening socket for one port. A readable listener means a new client: `accept` it, make it non-blocking, and watch it for reading.
+- A **connection** is one client socket with its request buffer. Each readable event appends what arrived. Once the request is complete, the connection switches to writing.
+- The **response** goes out as the socket accepts it. Then the connection goes back to reading (keep-alive), or closes.
+
+## From request to handler
+
+1. **Parse**: request line, headers, then the body by `Content-Length` (chunked bodies are not supported). A malformed request gets 400, a URI that is too long 414.
+2. **Server**: `config_resolve` takes the blocks on the connection's port and matches `server_name` against `Host`.
+3. **Location**: the longest prefix match supplies `root`, `index`, limits and the rest.
+4. **Checks**: a redirect, a method outside `limit_except` (405), or a body over `client_max_body_size` (413) ends here.
+5. **Handler**: `CGIHandler` for an extension with `cgi` in that location, otherwise `FileHandler`, which does GET (file, index or autoindex listing), POST (multipart upload to `public/uploads/`) and DELETE.
+6. **Errors** throw an `HTTPStatus<code>`. The server turns it into the configured `error_page` or a built-in page.
+
+## CGI
+
+`CGIHandler` forks and runs the interpreter with the script path. The request body goes to its stdin, and the CGI variables are set: `REQUEST_METHOD`, `QUERY_STRING`, `CONTENT_LENGTH`, `SCRIPT_FILENAME`, `PATH_INFO` and the rest. Its output becomes the response. A `Status:` header from the script sets the status line, otherwise it is `200`.
+
+Until this pipeline ran, the status was cut to its first two digits (a `substr` length bug), so every CGI page answered 500. The recorded CGI exchange in CI caught it.
+
+## Reading further
+
+- [select, poll, epoll, kqueue](https://geeki.wordpress.com/2016/01/29/selectpollepollkqueue/): why the readiness APIs exist and how they differ.
+- `notes/multiplexing-io.md` and `notes/nonblocking-io.md` in the repo: the team's notes, and `notes/sudocode.*`, a design sketch in pseudo-code.

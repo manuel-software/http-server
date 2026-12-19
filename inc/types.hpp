@@ -51,6 +51,7 @@ enum RequestMethod {
 	GET,
 	POST,
 	DELETE,
+	NO_METHOD, // a Request that has not parsed a request line yet
 };
 
 // ServerConfig data structs

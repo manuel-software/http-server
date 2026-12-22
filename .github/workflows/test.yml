@@ -1,7 +1,7 @@
 name: test
 
 # Builds the server with g++ and clang++ (C++98, AddressSanitizer), runs the
-# unit tests, then starts ./webserv with each config in tests/http/cases.txt
+# unit tests, then starts ./http-server with each config in tests/http/cases.txt
 # and compares every response with its recording in tests/http/out/.
 
 on:

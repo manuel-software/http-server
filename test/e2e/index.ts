@@ -9,7 +9,7 @@ chai.use(chaiHttp);
 
 For this to work:
 
-  -   have webserv running locally
+  -   have http-server running locally
   -   go to browser and navigate to localhost:8080
       if you skip this step server will shut down when running test suite
   -   run `make test_e2e` from root, always keep checking if local running server shutdown

@@ -14,7 +14,7 @@ ifeq ($(UNAME), Darwin)
 endif
 
 CPPFLAGS := -Iinc
-NAME := webserv
+NAME := http-server
 SRCS := webserver.cpp \
 		Server.cpp \
 		BaseConfig.cpp \
@@ -43,7 +43,7 @@ OBJS := $(SRCS:%.cpp=$(OBJ_DIR)%.o)
 DEPS := $(SRCS:%.cpp=$(DEP_DIR)%.d)
 DEPFLAGS = -MT $@ -MMD -MP -MF $(DEP_DIR)/$*.d
 
-all: $(NAME) ## build ./webserv (with AddressSanitizer)
+all: $(NAME) ## build ./http-server (with AddressSanitizer)
 
 fd_script: # manually clear open fd's
 	@bash scripts/close_fds.sh
@@ -73,22 +73,22 @@ resetclean: fclean clean
 re: fclean all
 
 vm: # runs the app in a container
-	docker run -it --rm -p 8080:8080 --name webserv webserv $(CONFIG_FILE)
+	docker run -it --rm -p 8080:8080 --name http-server http-server $(CONFIG_FILE)
 
 vm_build: # build the app in a container
-	docker build --no-cache -t webserv .
+	docker build --no-cache -t http-server .
 
 vm_re: vm_build vm # re-builds and runs the app container
 
-vm_clean: # removes the webserv container and image (only these)
-	-docker rm -f webserv
-	-docker rmi -f webserv
+vm_clean: # removes the http-server container and image (only these)
+	-docker rm -f http-server
+	-docker rmi -f http-server
 
 test: all ## unit tests and the recorded HTTP exchanges (tests/http)
 	$(MAKE) test_unit
 	tests/http/run.py
 
-test_http: all ## only the recorded HTTP exchanges against ./webserv
+test_http: all ## only the recorded HTTP exchanges against ./http-server
 	tests/http/run.py
 
 test_unit: ## compiles and runs unit tests
@@ -103,7 +103,7 @@ endif
 #			`make parser -C test/unit`
 # 		etc..
 
-# NOTE: Have ./webserv running in separate terminal
+# NOTE: Have ./http-server running in separate terminal
 test_e2e: # runs end-to-end tests
 	cd test/e2e && npm test
 

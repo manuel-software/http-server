@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recorded HTTP exchanges with the real server.
 
-Starts ./webserv with each config used in tests/http/cases.txt, sends every
+Starts ./http-server with each config used in tests/http/cases.txt, sends every
 case with curl, and compares the normalised response with the recording in
 tests/http/out/<name>.txt. The browser demo replays the same recordings.
 
@@ -69,7 +69,7 @@ def run(selected, update):
     for config, group in itertools.groupby(todo, key=lambda c: c["config"]):
         group = list(group)
         log = open(os.path.join(HERE, ".server.log"), "wb")
-        server = subprocess.Popen(["./webserv", config], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
+        server = subprocess.Popen(["./http-server", config], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, env=env)
         ports = sorted({c["port"] for c in group})
         if not all(wait_port(p) for p in ports):
             print(f"FAIL  {config}: server did not listen on {ports}")

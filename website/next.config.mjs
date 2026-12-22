@@ -1,7 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
-const basePath = process.env.DOCS_BASE_PATH ?? "/webserv";
+const basePath = process.env.DOCS_BASE_PATH ?? "/http-server";
 
 /** @type {import('next').NextConfig} */
 const config = {

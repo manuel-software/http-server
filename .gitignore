@@ -30,7 +30,7 @@
 *.exe
 *.out
 *.app
-webserv
+http-server
 
 # Tools
 .vscode

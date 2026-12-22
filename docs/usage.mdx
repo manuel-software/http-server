@@ -4,9 +4,9 @@ description: "Build the server with make, run it with a config file, and send it
 ---
 
 ```bash
-make                         # ./webserv, built with AddressSanitizer
-./webserv                    # default.conf, port 8080
-./webserv test/configs/9-cgi.conf
+make                         # ./http-server, built with AddressSanitizer
+./http-server                # default.conf, port 8080
+./http-server test/configs/9-cgi.conf
 make test                    # unit tests and the recorded HTTP exchanges
 make help                    # every target
 ```
@@ -30,7 +30,7 @@ Files are served from `public/`. Uploads land in `public/uploads/`.
 ## In Docker
 
 ```bash
-make vm_build                # image "webserv" (Debian, php-cgi)
+make vm_build                # image "http-server" (Debian, php-cgi)
 make vm                      # run it on port 8080
 make vm_clean                # remove that container and image only
 ```

@@ -13,7 +13,7 @@ description: "Unit tests with doctest and 31 recorded HTTP exchanges: CI starts 
 body-too-big | test/configs/4-body_size_limit.conf | 9998 | -X POST --data 'hello, too long' URL/post/ | a body over the limit: 413
 ```
 
-`tests/http/run.py` starts `./webserv` with each config and sends the cases in file order. It compares each response with `tests/http/out/<name>.txt`. Before comparing, it drops the `Date` header and writes binary bodies as a size and hash. Absolute paths that CGI echoes become `<repo>`.
+`tests/http/run.py` starts `./http-server` with each config and sends the cases in file order. It compares each response with `tests/http/out/<name>.txt`. Before comparing, it drops the `Date` header and writes binary bodies as a size and hash. Absolute paths that CGI echoes become `<repo>`.
 
 - `tests/http/run.py`: check every case
 - `tests/http/run.py upload delete`: only some

@@ -2,18 +2,18 @@ server {
 	listen localhost:8889;
 	root /post;
 	server_name Hello;
-	error_page 404 502 203 /home/user/Desktop/git/webserv/public/www;
+	error_page 404 502 203 /home/user/Desktop/git/http-server/public/www;
 	client_max_body_size 10000;
 	index index.html;
 	location / {
 		client_max_body_size 13;
 		index index.html;
-		error_page 207 /home/user/Desktop/git/webserv/public/www;
+		error_page 207 /home/user/Desktop/git/http-server/public/www;
 		#cgi .bla /usr/local/bin/php-cgi;
 	}
 	location /home/user/Desktop/playground {
 		client_max_body_size 33;
-		error_page 200 /home/user/Desktop/git/webserv/public/www;
+		error_page 200 /home/user/Desktop/git/http-server/public/www;
 		limit_except DELETE POST;
 	}
 	autoindex on;

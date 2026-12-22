@@ -23,7 +23,7 @@ http_codes.rb
 sudocode*
 
 # Executable
-webserv
+http-server
 
 # Config
 Dockerfile

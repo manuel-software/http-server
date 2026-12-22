@@ -11,7 +11,7 @@ const sha = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || "unknown";
 const version = git("describe", "--tags", "--always", "--dirty") || sha.slice(0, 7);
 const stamp = { version, sha, built: new Date().toISOString() };
 // Public URL for absolute link-preview URLs (og:image must be absolute).
-const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/webserv").replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL ?? "https://mlrcbsousa.github.io/http-server").replace(/\/$/, "");
 
 // The recorded exchanges (tests/http) and the configs they use, bundled into
 // the page. Every case must have a recording.
